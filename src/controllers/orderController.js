@@ -17,7 +17,7 @@ export async function checkout (req, res) {
   // prices and total come from the database, not from the browser
   const items = lines.map(c => ({ product: c.product._id, name: c.product.name, price: c.product.price, qty: c.qty }))
   const total = items.reduce((s, i) => s + i.price * i.qty, 0)
-  const pay = await razorpay('/orders', { amount: Math.round(total * 100), currency: 'INR' })
+  const pay = await razorpay('/orders', { amount: Math.round(total * 100), currency: 'INR',payment_capture: 1  })
   const order = await Order.create({ user: req.user._id, items, total, address: { name, phone, line, city, pincode }, razorpayOrderId: pay.id })
   res.status(201).json({ orderId: order._id, razorpayOrderId: pay.id, amount: pay.amount, key: process.env.RAZORPAY_KEY_ID })
 }
