@@ -65,6 +65,8 @@ export async function cancelOrder (req, res) {
   const order = await Order.findOneAndUpdate(filter, { status: 'cancelled' }, { new: true })
   if (!order) return res.status(400).json({ error: 'This order cannot be cancelled' })
   try {
+    // capture first (ignored if already captured), because only captured payments can be refunded
+    await razorpay(`/payments/${order.paymentId}/capture`, { amount: Math.round(order.total * 100), currency: 'INR' }).catch(() => {})
     await razorpay(`/payments/${order.paymentId}/refund`, {})
   } catch (e) {
     await order.updateOne({ status: 'paid' })
