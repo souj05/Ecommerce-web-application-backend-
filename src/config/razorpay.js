@@ -8,7 +8,7 @@ export async function razorpay (path, body) {
     headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + Buffer.from(`${id}:${secret}`).toString('base64') },
     body: JSON.stringify(body)
   })
-  if (!res.ok) throw Object.assign(new Error('The payment service rejected the request'), { status: 502 })
+  if (!res.ok) throw Object.assign(new Error((await res.json().catch(() => ({}))).error?.description || 'The payment service rejected the request'), { status: 502 })
   return res.json()
 }
 
