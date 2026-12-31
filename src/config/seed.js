@@ -11,7 +11,7 @@ const items = [
 export default async function seed () {
   // also updates products saved by the earlier version (rupee prices and images)
   await Product.bulkWrite(items.map(([name, price, description, file]) => ({
-    updateOne: { filter: { name }, update: { $set: { price, description, image: `/images/${file}.svg` }, $setOnInsert: { stock: 20 } }, upsert: true }
+    updateOne: { filter: { name }, update: { $set: { price, description, image: `/images/${file}.jpg` }, $setOnInsert: { stock: 20 } }, upsert: true }
   })))
   const email = process.env.ADMIN_EMAIL?.toLowerCase()
   if (email) await User.updateOne({ email }, { role: 'admin' })
